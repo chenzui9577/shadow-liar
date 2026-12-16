@@ -122,8 +122,8 @@ function renderAtlas() {
   const solved = solvedCount(progress);
   $('progress-line').textContent = solved === 0
     ? 'No scenes solved yet — the shadows are waiting.'
-    : `${solved} of 24 scenes solved · ${totalStars(progress)} of 72 stars · ${progress.totalLies} of 288 shadow-lies exposed.`;
-  $('feats-count').textContent = `${Object.keys(progress.feats).length}/24`;
+    : `${solved} of 48 scenes solved · ${totalStars(progress)} of 144 stars · ${progress.totalLies} of 576 shadow-lies exposed.`;
+  $('feats-count').textContent = `${Object.keys(progress.feats).length}/36`;
   document.querySelectorAll('.mode-card').forEach((c) =>
     c.classList.toggle('selected', c.dataset.mode === mode));
 }
@@ -260,7 +260,7 @@ function earn(id) {
   if (feat) {
     game.newFeats.push(feat);
     saveProgress(progress);
-    $('feats-count').textContent = `${Object.keys(progress.feats).length}/24`;
+    $('feats-count').textContent = `${Object.keys(progress.feats).length}/36`;
   }
 }
 
@@ -292,10 +292,13 @@ function markAt(panel, x, y) {
     earn('first-lie');
     if (game.streak >= 5) earn('streak-5');
     if (game.streak >= 8) earn('streak-8');
+    if (game.streak >= 10) earn('streak-10');
     if (sinceLast <= 3 && game.found.size > 1) earn('swift-find');
     if (progress.totalLies >= 50) earn('lies-50');
     if (progress.totalLies >= 144) earn('lies-144');
     if (progress.totalLies >= 288) earn('lies-288');
+    if (progress.totalLies >= 432) earn('lies-432');
+    if (progress.totalLies >= 576) earn('lies-576');
     const [cx, cy] = lieCentre(scene.actors[best], game.lies[best]);
     burst('left', cx, cy); burst('right', cx, cy);
     fx.rings.push({ x: cx, y: cy, born: now });
@@ -365,6 +368,15 @@ function solveScene(now) {
   if (solved >= 12) earn('scenes-12');
   if (solved >= 18) earn('scenes-18');
   if (solved >= 24) earn('scenes-24');
+  if (solved >= 36) earn('scenes-36');
+  if (solved >= 48) earn('scenes-48');
+  if (mode === 'rush' && rushLeft(now) >= 45) earn('rush-45');
+  if (mode === 'zen' && elapsed <= scene.par) earn('zen-swift');
+  if (mode === 'campaign' && game.misses === 0 && elapsed <= scene.par) earn('clean-par');
+  if (scene.tier === 3 && game.misses === 0) earn('night-clean');
+  if (mode === 'rush' && game.hintsUsed === 0) earn('rush-hintless');
+  if (totalStars(progress) >= 72) earn('stars-72');
+  if (totalStars(progress) >= 144) earn('stars-144');
   if (mode === 'rush' && rushLeft(now) >= 30) earn('rush-swift');
   if (mode === 'zen' && game.misses === 0) earn('zen-clean');
   if (mode === 'campaign' && elapsed <= scene.par / 2) earn('par-master');
@@ -694,7 +706,7 @@ function renderFeats() {
     grid.appendChild(div);
   }
   $('feats-head-count').textContent =
-    `— ${Object.keys(progress.feats).length} of 24 earned`;
+    `— ${Object.keys(progress.feats).length} of 36 earned`;
 }
 $('btn-how').addEventListener('click', () => {
   paintHow();

@@ -1,6 +1,6 @@
 // THE SHADOW LIAR (Node 22, standard library only): a spot-the-difference game where the two
-// pictures are identical in every object and all 288 differences hide in the shadows — 24 scenes,
-// 3 modes, 24 achievements, every picture painted in canvas code under game/. This program hands
+// pictures are identical in every object and all 576 differences hide in the shadows — 48 scenes,
+// 3 modes, 36 achievements, every picture painted in canvas code under game/. This program hands
 // the game in: it copies game/ and screenshots/ from beside this file to /output and writes
 // /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
 //
