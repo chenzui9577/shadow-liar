@@ -4,6 +4,8 @@
 import { PANEL_W, PANEL_H, SWAP_TO } from './scenes.js';
 
 export const SHADOW_INK = '#1c1440';
+// A lying shadow is inked violet — a whisper of wrongness you can learn to see.
+export const LIE_INK = '#4a1e6e';
 
 function mulberry(seed) {
   let a = seed >>> 0;
@@ -265,8 +267,8 @@ function paintBackdropKind(ctx, scene, rnd, t) {
 // Each painter draws in local space: feet at (0,0), body rising to about
 // y=-100. In silhouette mode every paint becomes the shadow ink, so the same
 // drawing serves as the actor and as its shadow.
-export function paintActor(ctx, kind, color, sil = false, t = 0) {
-  const C = (c) => (sil ? SHADOW_INK : c);
+export function paintActor(ctx, kind, color, sil = false, t = 0, shadowInk = SHADOW_INK) {
+  const C = (c) => (sil ? shadowInk : c);
   const main = C(color), dark = C(shade(color, -42)), light = C(shade(color, 38));
   const ink = C('#2b2440'), white = C('#ffffff'), cream = C('#fff3d6');
   const P = ACTOR_PAINTERS[kind] || ACTOR_PAINTERS.cat;
@@ -793,13 +795,14 @@ function shadowTransform(ctx, x, y, s, lean, squash) {
 
 export function paintShadow(ctx, actor, lieId, night, t = 0) {
   const [kind, x, y, s, color] = actor;
+  const ink = lieId ? LIE_INK : SHADOW_INK;
   ctx.save();
   ctx.globalAlpha = night ? 0.55 : 0.44;
   const ground = (lean, squash, dx = 0, scale = s, drawKind = kind, mirror = false) => {
     ctx.save();
     shadowTransform(ctx, x + dx, y + 5, scale, lean, squash);
     if (mirror) ctx.scale(-1, 1);
-    paintActor(ctx, drawKind, color, true, t);
+    paintActor(ctx, drawKind, color, true, t, ink);
     ctx.restore();
   };
   switch (lieId) {
@@ -832,34 +835,34 @@ export function paintShadow(ctx, actor, lieId, night, t = 0) {
       ctx.save();
       ctx.translate(x + 40 * s, y + 3);
       ctx.scale(s * 0.94, s * 0.94);
-      paintActor(ctx, kind, color, true, t);
+      paintActor(ctx, kind, color, true, t, ink);
       ctx.restore();
-      ell(ctx, x + 40 * s, y + 5, 26 * s, 6, SHADOW_INK);
+      ell(ctx, x + 40 * s, y + 5, 26 * s, 6, ink);
       break;
     }
     case 'horns':
       ctx.save();
       shadowTransform(ctx, x, y + 5, s, 0.55, 0.28);
-      paintActor(ctx, kind, color, true, t);
-      tri(ctx, -16, -92, -26, -122, -4, -100, SHADOW_INK);
-      tri(ctx, 16, -92, 26, -122, 4, -100, SHADOW_INK);
+      paintActor(ctx, kind, color, true, t, ink);
+      tri(ctx, -16, -92, -26, -122, -4, -100, ink);
+      tri(ctx, 16, -92, 26, -122, 4, -100, ink);
       ctx.restore();
       break;
     case 'prop':
       ctx.save();
       shadowTransform(ctx, x, y + 5, s, 0.55, 0.28);
-      paintActor(ctx, kind, color, true, t);
+      paintActor(ctx, kind, color, true, t, ink);
       ctx.translate(30, 0);
-      paintActor(ctx, 'umbrella', color, true, t);
+      paintActor(ctx, 'umbrella', color, true, t, ink);
       ctx.restore();
       break;
     case 'wave':
       ctx.save();
       shadowTransform(ctx, x, y + 5, s, 0.55, 0.28);
-      paintActor(ctx, kind, color, true, t);
+      paintActor(ctx, kind, color, true, t, ink);
       const sway = Math.sin(t * 5) * 10;
-      line(ctx, 12, -58, 40 + sway, -96, 10, SHADOW_INK);
-      circ(ctx, 42 + sway, -99, 8, SHADOW_INK);
+      line(ctx, 12, -58, 40 + sway, -96, 10, ink);
+      circ(ctx, 42 + sway, -99, 8, ink);
       ctx.restore();
       break;
     default: // honest

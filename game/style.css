@@ -53,12 +53,12 @@ button { font: inherit; cursor: pointer; }
 /* ---------- atlas ---------- */
 #atlas-hero { display: flex; gap: 22px; align-items: stretch; padding: 16px 2px 6px; }
 #hero-text { flex: 1.15; }
-#hero-text h1 { font-size: 40px; line-height: 1.08; font-weight: 900; letter-spacing: .3px; }
+#hero-text h1 { font-size: 37px; line-height: 1.08; font-weight: 900; letter-spacing: .3px; }
 .hero-accent { color: var(--brass); text-shadow: 2px 2px 0 rgba(0,0,0,.4); }
 #hero-text p { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #e6def7; max-width: 620px; }
 #hero-text p b { color: var(--brass2); }
 #hero-canvas {
-  flex: 1; max-width: 560px; height: 300px; border-radius: 16px;
+  flex: 1; max-width: 560px; height: 272px; border-radius: 16px;
   border: 3px solid rgba(242,179,61,.7); box-shadow: 0 14px 34px rgba(0,0,0,.5);
   background: #241a52;
 }
@@ -67,6 +67,7 @@ button { font: inherit; cursor: pointer; }
   flex: 1; text-align: left; border-radius: 14px; padding: 11px 13px;
   background: rgba(255,255,255,.05); border: 2px solid rgba(185,176,221,.35); color: var(--paper);
 }
+.mode-glyph { display: block; font-size: 21px; font-weight: 900; color: var(--brass); letter-spacing: 1px; margin-bottom: 3px; }
 .mode-card .mode-name { display: block; font-weight: 900; letter-spacing: 1.6px; font-size: 15px; }
 .mode-card .mode-desc { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .mode-card.selected { border-color: var(--brass); background: rgba(242,179,61,.13); box-shadow: 0 0 0 2px rgba(242,179,61,.25); }
@@ -82,7 +83,7 @@ button { font: inherit; cursor: pointer; }
   transition: transform .12s ease, border-color .12s ease;
 }
 .scene-card:hover { transform: translateY(-3px); border-color: var(--brass); }
-.scene-card canvas { display: block; width: 100%; height: 92px; }
+.scene-card canvas { display: block; width: 100%; height: 78px; }
 .scene-meta { padding: 7px 10px 9px; }
 .scene-num { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--brass); }
 .scene-name { font-size: 14.5px; font-weight: 800; line-height: 1.15; margin: 2px 0 3px; }
@@ -167,7 +168,7 @@ button { font: inherit; cursor: pointer; }
 #toast {
   position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
   background: rgba(20,15,48,.97); border: 2px solid var(--mint); color: var(--paper);
-  font-size: 17px; font-weight: 800; padding: 11px 22px; border-radius: 999px; z-index: 20;
+  font-size: 19px; font-weight: 800; padding: 12px 26px; border-radius: 999px; z-index: 20;
   box-shadow: 0 14px 34px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap;
 }
 #toast b { color: var(--mint); }
@@ -227,4 +228,12 @@ button { font: inherit; cursor: pointer; }
   #atlas-hero { flex-direction: column; }
   #spec-strip { display: none; }
   #hud { flex-wrap: wrap; }
+}
+
+#overlay-journal { margin: 12px auto 2px; max-width: 470px; }
+.oj-head { font-size: 11px; font-weight: 900; letter-spacing: 3px; color: var(--mint); margin-bottom: 7px; }
+.oj-item {
+  display: inline-block; margin: 2.5px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(63,224,168,.13); border: 1.2px solid rgba(63,224,168,.55);
+  font-size: 11.5px; font-weight: 800; letter-spacing: .6px; color: #c9f5e3;
 }

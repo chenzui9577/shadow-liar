@@ -44,6 +44,7 @@ const fx = {
   particles: [],          // {panel, x, y, vx, vy, life, color}
   marks: [],              // misclick X marks {panel, x, y, until}
   rings: [],              // fresh find rings {x, y, born}
+  popups: [],             // floating score text {x, y, text, born}
   mouse: { panel: null, x: 0, y: 0 },
   magOn: false,
   crosshair: null,        // {x, y} on the right panel, keyboard play
@@ -98,7 +99,7 @@ function renderAtlas() {
       <div class="scene-meta">
         <div class="scene-num">SCENE ${i + 1} · TIER ${['I', 'II', 'III'][scene.tier - 1]}</div>
         <div class="scene-name">${scene.name}</div>
-        <div class="scene-sub"><span>12 shadow-lies · par ${fmtTime(scene.par)}</span>
+        <div class="scene-sub"><span>${progress.solved[i] ? '12/12 lies exposed' : '12 shadow-lies'} · par ${fmtTime(scene.par)}</span>
         <span class="scene-stars">${starHtml}</span></div>
       </div>`;
     card.addEventListener('click', () => { playClick(); startScene(i); });
@@ -158,7 +159,7 @@ function startScene(sceneIndex, pose = null) {
   game.frozenElapsed = pose?.elapsed ?? null;
   game.lastFindAt = 0;
   game.streakUntil = game.streak > 0 ? performance.now() + 7000 : 0;
-  fx.particles = []; fx.marks = []; fx.rings = [];
+  fx.particles = []; fx.marks = []; fx.rings = []; fx.popups = [];
   fx.crosshair = null;
   $('screen-atlas').classList.add('hidden');
   $('screen-play').classList.remove('hidden');
@@ -296,6 +297,7 @@ function markAt(panel, x, y) {
     const [cx, cy] = lieCentre(scene.actors[best], game.lies[best]);
     burst('left', cx, cy); burst('right', cx, cy);
     fx.rings.push({ x: cx, y: cy, born: now });
+    fx.popups.push({ x: cx, y: cy - 34, text: `+${100 + game.streak * 15}`, born: now });
     playFind(game.streak - 1);
     const s = lieSentence(game.sceneIndex, best);
     toast(`<b>${s.tag}</b> — ${s.text}`);
@@ -374,6 +376,12 @@ function showSolved(stars, elapsed) {
     <div class="stat-box"><div class="v">${game.score}</div><div class="k">SCORE</div></div>
     <div class="stat-box"><div class="v">×${game.bestStreakRun}</div><div class="k">BEST STREAK</div></div>
     <div class="stat-box"><div class="v">${game.misses}</div><div class="k">MISSES</div></div>`;
+  $('overlay-journal').innerHTML =
+    '<div class="oj-head">LIAR\'S JOURNAL — 12/12 LIES EXPOSED</div>' +
+    SCENES[game.sceneIndex].actors.map((_, i) => {
+      const s = lieSentence(game.sceneIndex, i);
+      return `<span class="oj-item">✓ ${s.tag}</span>`;
+    }).join('');
   $('overlay-feats').textContent = game.newFeats.length
     ? `★ Achievement${game.newFeats.length > 1 ? 's' : ''}: ${game.newFeats.map((f) => f.name).join(' · ')}`
     : '';
@@ -392,6 +400,7 @@ function timeUp() {
     <div class="stat-box"><div class="v">${game.score}</div><div class="k">SCORE</div></div>
     <div class="stat-box"><div class="v">${12 - game.found.size}</div><div class="k">STILL LYING</div></div>`;
   $('overlay-feats').textContent = '';
+  $('overlay-journal').innerHTML = '';
   $('btn-next').style.display = 'none';
   $('overlay').classList.remove('hidden');
 }
@@ -415,7 +424,33 @@ function drawOverlays(ctx, panel, now, t) {
     ctx.lineTo(cx + r * 0.72 - 1, cy - r * 0.72 + 4);
     ctx.lineTo(cx + r * 0.72 + 6, cy - r * 0.72 - 5);
     ctx.stroke();
+    // red LIAR! stamp under the ring — the shadow stands accused
+    ctx.save();
+    ctx.translate(cx, cy + r + 9);
+    ctx.rotate(-0.09);
+    ctx.fillStyle = '#e23e57';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-23, -9, 46, 18, 5); else ctx.rect(-23, -9, 46, 18);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 12px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('LIAR!', 0, 1);
+    ctx.restore();
   }
+  // floating score popups
+  fx.popups = fx.popups.filter((pop) => now - pop.born < 1100);
+  for (const pop of fx.popups) {
+    const u = (now - pop.born) / 1100;
+    ctx.globalAlpha = 1 - u;
+    ctx.font = '900 21px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,15,48,0.85)';
+    ctx.strokeText(pop.text, pop.x, pop.y - u * 38);
+    ctx.fillStyle = '#ffd97a';
+    ctx.fillText(pop.text, pop.x, pop.y - u * 38);
+  }
+  ctx.globalAlpha = 1;
   // fresh find shockwave
   fx.rings = fx.rings.filter((ring) => now - ring.born < 550);
   for (const ring of fx.rings) {
@@ -429,7 +464,9 @@ function drawOverlays(ctx, panel, now, t) {
       && !game.found.has(game.hintTarget)) {
     const [cx, cy] = lieCentre(scene.actors[game.hintTarget], game.lies[game.hintTarget]);
     const r = 40 + Math.sin(t * 6) * 7;
-    ctx.strokeStyle = '#ffd97a'; ctx.lineWidth = 4;
+    ctx.fillStyle = 'rgba(150,80,220,0.20)';
+    ctx.beginPath(); ctx.arc(cx, cy, r + 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffd97a'; ctx.lineWidth = 4.5;
     ctx.setLineDash([10, 7]);
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
@@ -660,12 +697,16 @@ function applyShot(shot) {
       found: [1, 3, 5, 7, 9], streak: 5, score: 875, elapsed: 67,
       hintTarget: 4, hintsUsed: 1,
     });
-    toast('<b>STANDING UP</b> — one shadow is standing upright, watching you. 7 lies left.', 60000);
+    fx.popups.push({ x: 300, y: 392, text: '+175', born: performance.now() - 200 });
+    toast('<b>Objects identical — only shadows lie.</b> One is standing upright, watching you.', 60000);
   } else if (shot === 'night') {
     mode = 'campaign';
     startScene(11, {
-      found: [0, 2, 5, 8], streak: 4, score: 640, elapsed: 96, hintsUsed: 0,
+      found: [0, 2, 5, 10], streak: 4, score: 640, elapsed: 96, hintsUsed: 0,
     });
+    fx.magOn = true;
+    fx.mouse = { panel: 'right', x: 326, y: 408 };
+    $('btn-mag').classList.add('active');
     toast('<b>WRONG CREATURE</b> — the robot\'s shadow belongs to a statue.', 60000);
   } else if (shot === 'solved') {
     mode = 'campaign';
