@@ -122,8 +122,8 @@ function renderAtlas() {
   const solved = solvedCount(progress);
   $('progress-line').textContent = solved === 0
     ? 'No scenes solved yet — the shadows are waiting.'
-    : `${solved} of 12 scenes solved · ${totalStars(progress)} of 36 stars · ${progress.totalLies} shadow-lies exposed.`;
-  $('feats-count').textContent = `${Object.keys(progress.feats).length}/18`;
+    : `${solved} of 24 scenes solved · ${totalStars(progress)} of 72 stars · ${progress.totalLies} of 288 shadow-lies exposed.`;
+  $('feats-count').textContent = `${Object.keys(progress.feats).length}/24`;
   document.querySelectorAll('.mode-card').forEach((c) =>
     c.classList.toggle('selected', c.dataset.mode === mode));
 }
@@ -260,7 +260,7 @@ function earn(id) {
   if (feat) {
     game.newFeats.push(feat);
     saveProgress(progress);
-    $('feats-count').textContent = `${Object.keys(progress.feats).length}/18`;
+    $('feats-count').textContent = `${Object.keys(progress.feats).length}/24`;
   }
 }
 
@@ -295,6 +295,7 @@ function markAt(panel, x, y) {
     if (sinceLast <= 3 && game.found.size > 1) earn('swift-find');
     if (progress.totalLies >= 50) earn('lies-50');
     if (progress.totalLies >= 144) earn('lies-144');
+    if (progress.totalLies >= 288) earn('lies-288');
     const [cx, cy] = lieCentre(scene.actors[best], game.lies[best]);
     burst('left', cx, cy); burst('right', cx, cy);
     fx.rings.push({ x: cx, y: cy, born: now });
@@ -362,6 +363,11 @@ function solveScene(now) {
   if (solved >= 3) earn('scenes-3');
   if (solved >= 6) earn('scenes-6');
   if (solved >= 12) earn('scenes-12');
+  if (solved >= 18) earn('scenes-18');
+  if (solved >= 24) earn('scenes-24');
+  if (mode === 'rush' && rushLeft(now) >= 30) earn('rush-swift');
+  if (mode === 'zen' && game.misses === 0) earn('zen-clean');
+  if (mode === 'campaign' && elapsed <= scene.par / 2) earn('par-master');
   saveProgress(progress);
   playSolved(stars);
   setTimeout(() => showSolved(stars, elapsed), 650);
@@ -688,7 +694,7 @@ function renderFeats() {
     grid.appendChild(div);
   }
   $('feats-head-count').textContent =
-    `— ${Object.keys(progress.feats).length} of 18 earned`;
+    `— ${Object.keys(progress.feats).length} of 24 earned`;
 }
 $('btn-how').addEventListener('click', () => {
   paintHow();

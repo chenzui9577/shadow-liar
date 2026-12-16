@@ -1,4 +1,4 @@
-// progress.js — saved progress and the eighteen achievements of
+// progress.js — saved progress and the twenty-four achievements of
 // THE SHADOW LIAR. Stars per scene, lifetime counters, earned feats,
 // all kept in localStorage under one key.
 const KEY = 'shadow-liar-v1';
@@ -16,12 +16,18 @@ export const FEATS = [
   { id: 'zen-solve',    icon: '🧘', name: 'Still Water',         desc: 'Solve a scene in Zen mode' },
   { id: 'scenes-3',     icon: '🗺', name: 'Shadow Walker',       desc: 'Solve 3 different scenes' },
   { id: 'scenes-6',     icon: '🧭', name: 'Half the Atlas',      desc: 'Solve 6 different scenes' },
-  { id: 'scenes-12',    icon: '👑', name: 'Lord of Shadows',     desc: 'Solve all 12 scenes' },
+  { id: 'scenes-12',    icon: '🌗', name: 'Dozen Shadows',       desc: 'Solve 12 different scenes' },
+  { id: 'scenes-18',    icon: '🗾', name: 'Shadow Cartographer', desc: 'Solve 18 different scenes' },
+  { id: 'scenes-24',    icon: '👑', name: 'Lord of Shadows',     desc: 'Solve all 24 scenes' },
   { id: 'lies-50',      icon: '🔍', name: 'Lie Hunter',          desc: 'Expose 50 shadow-lies in total' },
-  { id: 'lies-144',     icon: '🏆', name: 'Every Lie Told',      desc: 'Expose 144 shadow-lies in total' },
+  { id: 'lies-144',     icon: '🌘', name: 'Half the Truth',      desc: 'Expose 144 shadow-lies in total' },
+  { id: 'lies-288',     icon: '🏆', name: 'Every Lie Told',      desc: 'Expose all 288 shadow-lies' },
   { id: 'night-solve',  icon: '🌙', name: 'Night Watch',         desc: 'Solve a moonlit scene (tier III)' },
   { id: 'three-star',   icon: '★', name: 'Triple Star',         desc: 'Earn 3 stars on any scene' },
   { id: 'swift-find',   icon: '🐆', name: 'Lightning Eye',       desc: 'Find a lie within 3 seconds of the last' },
+  { id: 'rush-swift',   icon: '🌠', name: 'Dusk Sprinter',       desc: 'Clear Shadow Rush with 30s to spare' },
+  { id: 'zen-clean',    icon: '🪷', name: 'Unruffled',           desc: 'Solve in Zen with no misclicks' },
+  { id: 'par-master',   icon: '🌅', name: 'Shadow at Noon',      desc: 'Solve a Campaign scene in half its par time' },
 ];
 
 function blank() {
