@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE SHADOW LIAR — 12 Scenes, 144 Shadow-Lies, 3 Modes, 18 Achievements</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌑</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <div id="brand-title">THE SHADOW LIAR</div>
+      <div id="brand-sub">EVERY DIFFERENCE HIDES IN THE SHADOWS</div>
+    </div>
+    <div id="spec-strip">
+      <span class="spec"><b>12</b> SCENES</span>
+      <span class="spec"><b>144</b> SHADOW-LIES</span>
+      <span class="spec"><b>3</b> MODES</span>
+      <span class="spec"><b>18</b> ACHIEVEMENTS</span>
+    </div>
+    <div id="top-actions">
+      <button id="btn-feats" class="chip" title="Achievements (F)">★ Feats <span id="feats-count">0/18</span></button>
+      <button id="btn-sound" class="chip" title="Sound (S)">♪ On</button>
+      <button id="btn-atlas" class="chip hidden" title="Scene atlas (Esc)">▦ Atlas</button>
+    </div>
+  </header>
+
+  <!-- ATLAS / TITLE SCREEN -->
+  <section id="screen-atlas">
+    <div id="atlas-hero">
+      <div id="hero-text">
+        <h1>The objects never lie.<br><span class="hero-accent">Their shadows do.</span></h1>
+        <p>Two pictures, identical in every object. All twelve differences in each scene
+           hide in the shadows — a cat whose shadow is a bird, a lamp with no shadow at all,
+           a shadow standing upright to watch you. Find all <b>144 shadow-lies</b>.</p>
+        <div id="mode-row" role="tablist" aria-label="Game mode">
+          <button class="mode-card selected" data-mode="campaign">
+            <span class="mode-name">CAMPAIGN</span>
+            <span class="mode-desc">Timed hunts, par times, up to 3 stars a scene</span>
+          </button>
+          <button class="mode-card" data-mode="rush">
+            <span class="mode-name">SHADOW RUSH</span>
+            <span class="mode-desc">90 seconds, +4s per lie found, misses cost 3s</span>
+          </button>
+          <button class="mode-card" data-mode="zen">
+            <span class="mode-name">ZEN</span>
+            <span class="mode-desc">No clock, endless hints, just the shadows</span>
+          </button>
+        </div>
+        <div id="howto">
+          <span>🖱 Click a lying shadow in either picture</span>
+          <span>⌨ Arrows + Enter mark a spot</span>
+          <span>H hint · M magnifier · J journal</span>
+        </div>
+      </div>
+      <canvas id="hero-canvas" width="560" height="300"></canvas>
+    </div>
+    <div id="atlas-grid"></div>
+    <footer id="atlas-foot">
+      <span id="progress-line">No scenes solved yet — the shadows are waiting.</span>
+      <button id="btn-reset" class="chip subtle">Reset progress</button>
+    </footer>
+  </section>
+
+  <!-- PLAY SCREEN -->
+  <section id="screen-play" class="hidden">
+    <div id="hud">
+      <div id="hud-scene">
+        <div id="hud-scene-name">Scene</div>
+        <div id="hud-scene-sub">Campaign · par 2:30</div>
+      </div>
+      <div id="hud-found" title="Shadow-lies found">
+        <div id="found-pips"></div>
+        <div id="found-label">0 / 12 found</div>
+      </div>
+      <div id="hud-left"><span id="left-count">12</span><span id="left-word">LIES LEFT</span></div>
+      <div id="hud-clock"><span id="clock-label">TIME</span><span id="clock-value">0:00</span></div>
+      <div id="hud-streak">
+        <span id="streak-flame">🔥</span><span id="streak-count">×0</span>
+        <div id="streak-bar"><div id="streak-fill"></div></div>
+      </div>
+      <div id="hud-score"><span id="score-label">SCORE</span><span id="score-value">0</span></div>
+      <div id="hud-tools">
+        <button id="btn-hint" class="tool" title="Hint (H)">◉ Hint <span id="hint-count">3</span></button>
+        <button id="btn-mag" class="tool" title="Magnifier (M)">⌕ Lens</button>
+        <button id="btn-journal" class="tool" title="Journal of lies (J)">☰ Journal</button>
+      </div>
+    </div>
+
+    <div id="panels">
+      <figure class="panel-wrap">
+        <figcaption><span class="panel-tag honest">HONEST SHADOWS</span></figcaption>
+        <canvas id="panel-left" width="560" height="460"></canvas>
+      </figure>
+      <div id="panel-divider"><span>VS</span></div>
+      <figure class="panel-wrap">
+        <figcaption><span class="panel-tag lying">LYING SHADOWS</span></figcaption>
+        <canvas id="panel-right" width="560" height="460"></canvas>
+      </figure>
+      <aside id="journal" class="hidden">
+        <h3>Journal of Lies</h3>
+        <ol id="journal-list"></ol>
+        <p id="journal-empty">Nothing exposed yet. The shadows keep their secrets.</p>
+      </aside>
+    </div>
+    <div id="toast" class="hidden"></div>
+  </section>
+
+  <!-- SOLVED OVERLAY -->
+  <div id="overlay" class="hidden">
+    <div id="overlay-card">
+      <div id="overlay-kicker">SCENE SOLVED</div>
+      <h2 id="overlay-title">Every shadow told the truth again</h2>
+      <div id="overlay-stars">★★★</div>
+      <div id="overlay-stats"></div>
+      <div id="overlay-feats"></div>
+      <div id="overlay-actions">
+        <button id="btn-next" class="big">Next scene →</button>
+        <button id="btn-replay" class="big ghost">Replay</button>
+        <button id="btn-to-atlas" class="big ghost">Atlas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATS MODAL -->
+  <div id="feats-modal" class="hidden">
+    <div id="feats-card">
+      <div id="feats-head">
+        <h2>Achievements <span id="feats-head-count"></span></h2>
+        <button id="btn-feats-close" class="chip">✕ Close</button>
+      </div>
+      <div id="feats-grid"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
