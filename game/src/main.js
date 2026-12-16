@@ -153,6 +153,7 @@ function startScene(sceneIndex, pose = null) {
   game.rushBonus = pose?.rushBonus || 0;
   game.over = false;
   game.newFeats = [];
+  game.proofActor = null;
   game.hintTarget = pose?.hintTarget ?? -1;
   game.hintUntil = pose?.hintTarget != null ? performance.now() + 60000 : 0;
   game.startedAt = performance.now();
@@ -406,7 +407,7 @@ function timeUp() {
 }
 
 // ------------------------------------------------------------------ render
-function drawOverlays(ctx, panel, now, t) {
+function drawOverlays(ctx, panel, now, t, off) {
   const scene = SCENES[game.sceneIndex];
   // found markers: brass ring + mint check, pulsing gently
   for (const i of game.found) {
@@ -458,6 +459,36 @@ function drawOverlays(ctx, panel, now, t) {
     ctx.strokeStyle = `rgba(63,224,168,${0.85 * (1 - u)})`;
     ctx.lineWidth = 5 - u * 3;
     ctx.beginPath(); ctx.arc(ring.x, ring.y, 26 + u * 52, 0, Math.PI * 2); ctx.stroke();
+  }
+  // cover proof annotation: red ring, zoom inset, one-line rule
+  if (game.proofActor != null && panel === 'right') {
+    const [cx, cy] = lieCentre(scene.actors[game.proofActor], game.lies[game.proofActor]);
+    ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.stroke();
+    const ix = 104, iy = 104, ir = 84;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ix, iy, ir, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(off, cx - 62, cy - 62, 124, 124, ix - ir, iy - ir, ir * 2, ir * 2);
+    ctx.restore();
+    ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(ix, iy, ir, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,51,85,0.75)'; ctx.lineWidth = 3;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.moveTo(ix + ir * 0.72, iy + ir * 0.72);
+    ctx.lineTo(cx - 38, cy - 38); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '900 25px system-ui, sans-serif';
+    const label = 'Same objects. Different shadows.';
+    const w = ctx.measureText(label).width + 36;
+    ctx.fillStyle = 'rgba(18,12,44,0.88)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(PANEL_W - w - 14, 14, w, 42, 12);
+    else ctx.rect(PANEL_W - w - 14, 14, w, 42);
+    ctx.fill();
+    ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, PANEL_W - w / 2 - 14, 36);
+    ctx.textBaseline = 'alphabetic';
   }
   // hint ring on the lying panel
   if (panel === 'right' && game.hintTarget >= 0 && now < game.hintUntil
@@ -540,7 +571,7 @@ function frame(now) {
     const ctx = $(id).getContext('2d');
     ctx.clearRect(0, 0, PANEL_W, PANEL_H);
     ctx.drawImage(off, 0, 0);
-    drawOverlays(ctx, panel, now, t);
+    drawOverlays(ctx, panel, now, t, off);
     drawMagnifier(ctx, off, panel);
   }
   // particle physics
@@ -622,6 +653,28 @@ $('btn-reset').addEventListener('click', () => {
   toast('Progress reset — the shadows forget nothing, but you may start again.');
 });
 
+function paintHow() {
+  // close-up proof: the manor witch, honest shadow vs standing shadow
+  const scene = SCENES[10];
+  const lies = liesFor(10);
+  for (const [id, useLies] of [['how-left', null], ['how-right', lies]]) {
+    const off = document.createElement('canvas');
+    off.width = PANEL_W; off.height = PANEL_H;
+    paintPanel(off.getContext('2d'), scene, 10, useLies, 0);
+    const canvas = $(id);
+    const ctx = canvas.getContext('2d');
+    // crop around the witch (x 80, base y 426 in panel space), 2x zoom
+    ctx.drawImage(off, 0, 252, 260, 180, 0, 0, canvas.width, canvas.height);
+    if (useLies) {
+      const [cx, cy] = lieCentre(scene.actors[6], lies[6]);
+      const mx = ((cx - 0) / 260) * canvas.width;
+      const my = ((cy - 252) / 180) * canvas.height;
+      ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(mx, my, 74, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+}
+
 function renderFeats() {
   const grid = $('feats-grid');
   grid.innerHTML = '';
@@ -637,6 +690,15 @@ function renderFeats() {
   $('feats-head-count').textContent =
     `— ${Object.keys(progress.feats).length} of 18 earned`;
 }
+$('btn-how').addEventListener('click', () => {
+  paintHow();
+  $('how-modal').classList.remove('hidden');
+  sfx.click();
+});
+$('btn-how-close').addEventListener('click', () => {
+  $('how-modal').classList.add('hidden');
+  sfx.click();
+});
 $('btn-feats').addEventListener('click', () => {
   renderFeats();
   $('feats-modal').classList.remove('hidden');
@@ -695,10 +757,15 @@ function applyShot(shot) {
     mode = 'campaign';
     startScene(0, {
       found: [1, 3, 5, 7, 9], streak: 5, score: 875, elapsed: 67,
-      hintTarget: 4, hintsUsed: 1,
+      hintsUsed: 1,
     });
+    game.proofActor = 4;
     fx.popups.push({ x: 300, y: 392, text: '+175', born: performance.now() - 200 });
     toast('<b>Objects identical — only shadows lie.</b> One is standing upright, watching you.', 60000);
+  } else if (shot === 'closeup') {
+    renderAtlas();
+    paintHow();
+    $('how-modal').classList.remove('hidden');
   } else if (shot === 'night') {
     mode = 'campaign';
     startScene(11, {

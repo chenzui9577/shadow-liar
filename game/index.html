@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THE SHADOW LIAR — 12 Scenes, 144 Shadow-Lies, 3 Modes, 18 Achievements</title>
+<title>THE SHADOW LIAR — Spot the Difference in Shadows</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌑</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -21,6 +21,7 @@
       <span class="spec"><b>18</b> ACHIEVEMENTS</span>
     </div>
     <div id="top-actions">
+      <button id="btn-how" class="chip" title="How to play">? How</button>
       <button id="btn-feats" class="chip" title="Achievements (F)">★ Feats <span id="feats-count">0/18</span></button>
       <button id="btn-sound" class="chip" title="Sound (S)">♪ On</button>
       <button id="btn-atlas" class="chip hidden" title="Scene atlas (Esc)">▦ Atlas</button>
@@ -126,7 +127,30 @@
   </div>
 
   <!-- FEATS MODAL -->
-  <div id="feats-modal" class="hidden">
+  <div id="how-modal" class="hidden">
+  <div id="how-card">
+    <div id="how-kicker">HOW TO PLAY</div>
+    <h2>Same objects. Different shadows.</h2>
+    <div id="how-panels">
+      <figure>
+        <canvas id="how-left" width="520" height="360"></canvas>
+        <figcaption class="how-tag honest">HONEST SHADOW</figcaption>
+      </figure>
+      <figure>
+        <canvas id="how-right" width="520" height="360"></canvas>
+        <figcaption class="how-tag lying">LYING SHADOW — STANDING UP!</figcaption>
+      </figure>
+    </div>
+    <p id="how-text">The witch is identical in both pictures. Her shadow is not:
+    on the right it has <b>stood up to watch you</b>. Every scene hides
+    <b>12 shadow-lies</b> — wrong creature, wrong way, stretched, missing,
+    doubled, horned, waving, mirrored… Click a lying shadow in either
+    picture to expose it. <b>144 lies</b> in all.</p>
+    <button id="btn-how-close" class="primary">Start hunting</button>
+  </div>
+</div>
+
+<div id="feats-modal" class="hidden">
     <div id="feats-card">
       <div id="feats-head">
         <h2>Achievements <span id="feats-head-count"></span></h2>
