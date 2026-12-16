@@ -1,4 +1,4 @@
-# THE SHADOW LIAR — 12 Scenes, 144 Shadow-Lies, 3 Modes, 18 Achievements
+# THE SHADOW LIAR — Spot the Difference in Shadows: 12 Scenes, 144 Shadow-Lies, 3 Modes, 18 Achievements
 
 [![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/chenzui9577/shadow-liar/rank.svg)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
